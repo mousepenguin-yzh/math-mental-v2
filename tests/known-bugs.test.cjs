@@ -31,7 +31,7 @@ test('BUG-04 old correction timer must not inject old inputs into a new session'
 });
 
 for (const [num, den] of [['1.9', '2'], ['1', '2.9']]) {
-  test(`BUG-05 fraction ${num}/${den} must not be truncated to 1/2`, { todo: 'parseInt truncates decimal operands' }, () => {
+  test(`BUG-05 fraction ${num}/${den} must not be truncated to 1/2`, () => {
     const app = createApp();
     app.mount([question({ stage1Markup: '[fraction:ans_num:ans_den]', stage1Ans: { ans_num: '1', ans_den: '2' } })]);
     app.fill({ ans_num: num, ans_den: den }); app.context.checkAnswer();
@@ -45,7 +45,7 @@ function reverse15(app) {
   return q;
 }
 
-test('BUG-06 reverse square 225 hint interval must contain a valid root', { todo: '15 uses the 25 interval hint' }, () => {
+test('BUG-06 reverse square 225 hint interval must contain a valid root', () => {
   const app = createApp(); const q = reverse15(app);
   const hint = q.stage2Markup.replace(/<[^>]*>/g, ' ');
   const bounds = [...hint.matchAll(/(\d+)²\s*=\s*(\d+)/g)].map((m) => Number(m[1]));
@@ -53,7 +53,7 @@ test('BUG-06 reverse square 225 hint interval must contain a valid root', { todo
   assert.ok(bounds[0] < Math.sqrt(225) && Math.sqrt(225) < bounds[1], `hint bounds: ${bounds}`);
 });
 
-test('BUG-07 x² = 225 must restrict x to positive values or accept its negative root', { todo: 'question omits positive-root restriction' }, () => {
+test('BUG-07 x² = 225 must restrict x to positive values or accept its negative root', () => {
   const app = createApp(); const q = reverse15(app);
   if (/正數|正根|x\s*>\s*0/.test(q.formulaHtml)) return;
   app.mount([q]); app.fill({ ans: '-15' }); app.context.checkAnswer();
