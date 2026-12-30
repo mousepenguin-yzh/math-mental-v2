@@ -262,6 +262,14 @@
         padding: 0.2rem 0.5rem;
       }
     }
+
+    .grade-picker {display:flex; gap:6px; padding:4px; background:#0b1221; border:1px solid #334155; border-radius:15px; margin-bottom:10px}
+    .grade-picker button {flex:1; padding:7px 0; font-size:15px; font-weight:800; border-radius:11px; color:#94a3b8}
+    .grade-picker small {display:block; font-size:11px; font-weight:500}
+    .grade-picker [aria-pressed=true] {color:white; background:#4338ca}
+    #grade-1[aria-pressed=true] {background:#0f766e}
+    .diff-btn[hidden] {display:none!important}
+    .diff-btn .shrink-0:first-child {min-width:34px}
   </style>
 </head>
 <body class="bg-slate-900 text-slate-100 font-sans flex flex-col overflow-hidden relative">
@@ -305,17 +313,21 @@
     <section id="setup-panel" class="app-panel w-full max-w-md bg-slate-800/60 border border-slate-700/60 rounded-2xl p-4 md:p-5 shadow-2xl backdrop-blur-md shrink-0">
       <div class="text-center mb-3">
         <span class="bg-indigo-500/10 text-indigo-300 text-[11px] font-bold tracking-widest uppercase px-2 py-0.5 rounded-full border border-indigo-500/20">SET UP</span>
-        <h2 class="text-lg md:text-xl font-black mt-1.5 text-white">啟動計算大腦</h2>
-        <p class="text-[13px] text-slate-300 mt-1">選定關卡，透過每日微訓練強化心算直覺</p>
+        <h2 class="text-lg md:text-xl font-black mt-1.5 text-white">今天想練什麼？</h2>
+        <p class="text-[13px] text-slate-300 mt-1">選好關卡和題數，就可以開始練習。</p>
       </div>
 
       <!-- 步驟一：選擇難度 -->
       <div class="mb-3">
-        <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">步驟一：選擇挑戰難度</label>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">步驟一：選擇年級與關卡</label>
+        <div role="group" aria-label="選擇年級" class="grade-picker">
+          <button id="grade-1" aria-pressed="true" onclick="selectGrade(1)">國一<small>基礎數感與運算</small></button>
+          <button id="grade-2" aria-pressed="false" onclick="selectGrade(2)">國二<small>代數與幾何</small></button>
+        </div>
         <div class="space-y-1.5">
           <button onclick="selectDifficulty(1)" id="btn-diff-1" class="diff-btn w-full text-left p-2 rounded-xl border border-slate-700 bg-slate-800/40 hover:bg-slate-700/30 transition-all flex items-center justify-between group">
             <div class="flex items-center space-x-2.5 min-w-0">
-              <div class="bg-blue-500/10 text-blue-400 w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><span class="font-math font-black text-xs">01</span></div>
+              <div class="bg-blue-500/10 text-blue-400 w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><span class="font-math font-black text-xs">1-1</span></div>
               <div class="min-w-0">
                 <h3 class="font-bold text-sm text-slate-100 group-hover:text-white truncate">基礎四則 & 指數</h3>
                 <p class="text-[11px] text-slate-300 truncate">正負整數混合、分數通分、指數防粗心</p>
@@ -326,7 +338,7 @@
           
           <button onclick="selectDifficulty(2)" id="btn-diff-2" class="diff-btn w-full text-left p-2 rounded-xl border border-slate-700 bg-slate-800/40 hover:bg-slate-700/30 transition-all flex items-center justify-between group">
             <div class="flex items-center space-x-2.5 min-w-0">
-              <div class="bg-purple-500/10 text-purple-400 w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><span class="font-math font-black text-xs">02</span></div>
+              <div class="bg-purple-500/10 text-purple-400 w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><span class="font-math font-black text-xs">1-2</span></div>
               <div class="min-w-0">
                 <h3 class="font-bold text-sm text-slate-100 group-hover:text-white truncate">一元一次方程式</h3>
                 <p class="text-[11px] text-slate-300 truncate">去括號分配律、分數移項、比例式升級版</p>
@@ -337,10 +349,10 @@
           
           <button onclick="selectDifficulty(3)" id="btn-diff-3" class="diff-btn w-full text-left p-2 rounded-xl border border-slate-700 bg-slate-800/40 hover:bg-slate-700/30 transition-all flex items-center justify-between group">
             <div class="flex items-center space-x-2.5 min-w-0">
-              <div class="bg-pink-500/10 text-pink-400 w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><span class="font-math font-black text-xs">03</span></div>
+              <div class="bg-pink-500/10 text-pink-400 w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><span class="font-math font-black text-xs">2-1</span></div>
               <div class="min-w-0">
                 <h3 class="font-bold text-sm text-slate-100 group-hover:text-white truncate">乘法公式巧算</h3>
-                <p class="text-[11px] text-slate-300 truncate">平方公式與平方差雙向看穿（偏離限制 1-3）</p>
+                <p class="text-[11px] text-slate-300 truncate">和與差的平方、平方差與逆向辨識</p>
               </div>
             </div>
             <div class="w-3.5 h-3.5 rounded-full border border-slate-600 flex items-center justify-center check-dot shrink-0 ml-2"></div>
@@ -349,17 +361,17 @@
           <!-- 第四張大卡片：常用數感特訓 -->
           <button onclick="selectDifficulty(4)" id="btn-diff-4" class="diff-btn w-full text-left p-2 rounded-xl border border-slate-700 bg-slate-800/40 hover:bg-slate-700/30 transition-all flex items-center justify-between group">
             <div class="flex items-center space-x-2.5 min-w-0">
-              <div class="bg-amber-500/10 text-amber-400 w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><span class="font-math font-black text-xs">04</span></div>
+              <div class="bg-amber-500/10 text-amber-400 w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><span class="font-math font-black text-xs">1-3</span></div>
               <div class="min-w-0">
                 <h3 class="font-bold text-sm text-slate-100 group-hover:text-white truncate">常用數感特訓</h3>
-                <p class="text-[11px] text-slate-300 truncate">11-20平方、隱形對數、畢氏縮放、小數互換</p>
+                <p class="text-[11px] text-slate-300 truncate">平方、次方、因數、百分率與湊整巧算</p>
               </div>
             </div>
             <div class="w-3.5 h-3.5 rounded-full border border-slate-600 flex items-center justify-center check-dot shrink-0 ml-2"></div>
           </button>
           <button onclick="selectDifficulty('pythagorean')" id="btn-diff-pythagorean" class="diff-btn w-full text-left p-2 rounded-xl border border-slate-700 bg-slate-800/40 hover:bg-slate-700/30 transition-all flex items-center justify-between group">
             <div class="flex items-center space-x-2.5 min-w-0">
-              <div class="bg-emerald-500/10 text-emerald-400 w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><span class="font-math font-black text-xs">05</span></div>
+              <div class="bg-emerald-500/10 text-emerald-400 w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><span class="font-math font-black text-xs">2-2</span></div>
               <div class="min-w-0">
                 <h3 class="font-bold text-sm text-slate-100 group-hover:text-white">畢氏定理特訓</h3>
                 <p class="text-[11px] text-slate-300">平方關係、未知邊長、生活應用</p>
@@ -369,7 +381,7 @@
           </button>
           <button onclick="selectDifficulty('radicals')" id="btn-diff-radicals" class="diff-btn w-full text-left p-2 rounded-xl border border-slate-700 bg-slate-800/40 hover:bg-slate-700/30 transition-all flex items-center justify-between group">
             <div class="flex items-center space-x-2.5 min-w-0">
-              <div class="bg-cyan-500/10 text-cyan-400 w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><span class="font-math font-black text-xs">06</span></div>
+              <div class="bg-cyan-500/10 text-cyan-400 w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><span class="font-math font-black text-xs">2-3</span></div>
               <div class="min-w-0">
                 <h3 class="font-bold text-sm text-slate-100 group-hover:text-white">根式運算特訓</h3>
                 <p class="text-[11px] text-slate-300">化簡、同類方根加減、根式乘除</p>
@@ -379,7 +391,7 @@
           </button>
           <button onclick="selectDifficulty('factorization')" id="btn-diff-factorization" class="diff-btn w-full text-left p-2 rounded-xl border border-slate-700 bg-slate-800/40 hover:bg-slate-700/30 transition-all flex items-center justify-between group">
             <div class="flex items-center space-x-2.5 min-w-0">
-              <div class="bg-orange-500/10 text-orange-400 w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><span class="font-math font-black text-xs">07</span></div>
+              <div class="bg-orange-500/10 text-orange-400 w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><span class="font-math font-black text-xs">2-4</span></div>
               <div class="min-w-0">
                 <h3 class="font-bold text-sm text-slate-100 group-hover:text-white">因式分解特訓</h3>
                 <p class="text-[11px] text-slate-300">提公因式、乘法公式、二次式與十字交乘</p>
@@ -389,7 +401,7 @@
           </button>
           <button onclick="selectDifficulty('quadratic')" id="btn-diff-quadratic" class="diff-btn w-full text-left p-2 rounded-xl border border-slate-700 bg-slate-800/40 hover:bg-slate-700/30 transition-all flex items-center justify-between group">
             <div class="flex items-center space-x-2.5 min-w-0">
-              <div class="bg-teal-500/10 text-teal-400 w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><span class="font-math font-black text-xs">08</span></div>
+              <div class="bg-teal-500/10 text-teal-400 w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><span class="font-math font-black text-xs">2-5</span></div>
               <div class="min-w-0">
                 <h3 class="font-bold text-sm text-slate-100 group-hover:text-white">一元二次方程式特訓</h3>
                 <p class="text-[11px] text-slate-300">選擇解法、配方、公式解與實根判斷</p>
@@ -958,370 +970,169 @@
     }
 
     // --- 挑戰 4：常用數感特訓 ---
-    function generateDiff4Question(index) {
-      const mode = randInt(1, 4); 
-      
-      if (mode === 1) {
-        // --- 型式 A：平方數與幾何面積模型 ---
-        const base = [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 25, 30, 40, 50][Math.floor(Math.random() * 14)];
-        const sqVal = base * base;
-        const isReverse = Math.random() > 0.5;
-        
-        let a = 10, b = base - 10;
-        if (base === 25) { a = 20; b = 5; }
-        else if (base === 30) { a = 20; b = 10; }
-        else if (base === 40) { a = 30; b = 10; }
-        else if (base === 50) { a = 40; b = 10; }
-
-        if (!isReverse) {
-          return {
-            category: 'Common_Sense_Square',
-            tag: '平方數與面積模型',
-            formulaHtml: `${base}²`,
-            stage1Markup: `[input:ans:w-16]`,
-            stage1Ans: { ans: sqVal.toString() },
-            stage2Markup: `
-              <div class="flex flex-col items-center w-full">
-                <canvas id="area-canvas" width="160" height="160" class="mb-2 bg-slate-950 rounded-lg border border-slate-700"></canvas>
-                <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-3 text-left w-full">
-                  <span class="inline-flex items-center whitespace-nowrap text-sm font-bold text-indigo-300">
-                    (${a} + ${b})² = ${a*a} + [input:step1:w-14] + [input:step2:w-14] + ${b*b}
-                  </span>
-                </div>
-              </div>
-              <div class="pt-2 flex items-center justify-center space-x-1.5 text-sm font-bold">
-                <span>結論解答 = </span>[input:ans2:w-16]
-              </div>
-            `,
-            stage2Ans: { step1: (a * b).toString(), step2: (b * a).toString(), ans2: sqVal.toString() },
-            stage2Hint: "利用平方公式幾何積木模型來理解它，點擊空格來完成拼圖！",
-            a: a,
-            b: b,
-            interchangeableGroups: [['step1', 'step2']] 
-          };
-        } else {
-          // 逆向平方根反查
-          const lastDigit = sqVal % 10;
-          let digit1 = 0, digit2 = 0;
-          if (lastDigit === 1) { digit1 = 1; digit2 = 9; }
-          else if (lastDigit === 4) { digit1 = 2; digit2 = 8; }
-          else if (lastDigit === 5) { digit1 = 5; digit2 = 5; }
-          else if (lastDigit === 6) { digit1 = 4; digit2 = 6; }
-          else if (lastDigit === 9) { digit1 = 3; digit2 = 7; }
-          else if (lastDigit === 0) { digit1 = 0; digit2 = 0; }
-
-          let stage2Markup = "";
-          let stage2Ans = {};
-
-          if (lastDigit === 0) {
-            let lowBase = base - 10;
-            let highBase = base + 10;
-            stage2Markup = `
-              <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-3 text-left w-full space-y-2">
-                <div class="flex items-center space-x-2 text-indigo-300 font-bold text-[13px]">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                  <span>數感線索</span>
-                </div>
-                <div class="text-[13px] text-slate-300 leading-relaxed space-y-1">
-                  <p>1. 觀察區間：<span class="inline-flex items-center whitespace-nowrap bg-slate-900 px-1.5 py-0.5 rounded text-slate-200 font-math">${lowBase}² = ${lowBase*lowBase}</span> 與 <span class="inline-flex items-center whitespace-nowrap bg-slate-900 px-1.5 py-0.5 rounded text-slate-200 font-math">${highBase}² = ${highBase*highBase}</span> 之間。</p>
-                  <p>2. 觀察尾數：尾數是 <span class="text-amber-400 font-bold">0</span> 的數，其平方尾數也必然是 0 喔！</p>
-                </div>
-              </div>
-              <div class="pt-2 flex items-center justify-center space-x-1.5 text-sm font-bold">
-                <span>因此： x = </span>[input:ans2:w-14]
-              </div>
-            `;
-            stage2Ans = { ans2: base.toString() };
-          } else if (lastDigit === 5) {
-            stage2Markup = `
-              <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-3 text-left w-full space-y-2">
-                <div class="flex items-center space-x-2 text-indigo-300 font-bold text-[13px]">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                  <span>數感線索</span>
-                </div>
-                <div class="text-[13px] text-slate-300 leading-relaxed space-y-1">
-                  <p>1. 觀察區間：<span class="inline-flex items-center whitespace-nowrap bg-slate-900 px-1.5 py-0.5 rounded text-slate-200 font-math">20² = 400</span> 與 <span class="inline-flex items-center whitespace-nowrap bg-slate-900 px-1.5 py-0.5 rounded text-slate-200 font-math">30² = 900</span> 之間。</p>
-                  <p>2. 觀察尾數：目標數的平方尾數是 <span class="text-amber-400 font-bold">5</span>。</p>
-                  <p>3. 個位數推理：個位數是 [input:step1:w-11] 的數，平方尾數才會是 5 喔！</p>
-                </div>
-              </div>
-              <div class="pt-2 flex items-center justify-center space-x-1.5 text-sm font-bold">
-                <span>因此： x = </span>[input:ans2:w-14]
-              </div>
-            `;
-            stage2Ans = { step1: "5", ans2: base.toString() };
-          } else {
-            let lowBase = Math.floor(base/10)*10;
-            let highBase = Math.ceil(base/10)*10;
-            stage2Markup = `
-              <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-3 text-left w-full space-y-2">
-                <div class="flex items-center space-x-2 text-indigo-300 font-bold text-[13px]">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                  <span>數感線索</span>
-                </div>
-                <div class="text-[13px] text-slate-300 leading-relaxed space-y-1">
-                  <p>1. 觀察區間：<span class="inline-flex items-center whitespace-nowrap bg-slate-900 px-1.5 py-0.5 rounded text-slate-200 font-math">${lowBase}² = ${lowBase*lowBase}</span> 與 <span class="inline-flex items-center whitespace-nowrap bg-slate-900 px-1.5 py-0.5 rounded text-slate-200 font-math">${highBase}² = ${highBase*highBase}</span> 之間。</p>
-                  <p>2. 觀察尾數：目標數的平方尾數是 <span class="text-amber-400 font-bold">${lastDigit}</span>。</p>
-                  <p>3. 個位數推理：個位數是 [input:step1:w-11] 或 [input:step2:w-11] 的數，平方尾數才會是 ${lastDigit} 喔！</p>
-                </div>
-              </div>
-              <div class="pt-2 flex items-center justify-center space-x-1.5 text-sm font-bold">
-                <span>因此： x = </span>[input:ans2:w-14]
-              </div>
-            `;
-            stage2Ans = { 
-              step1: Math.min(digit1, digit2).toString(), 
-              step2: Math.max(digit1, digit2).toString(), 
-              ans2: base.toString() 
-            };
-          }
-
-          const q = {
-            category: 'Common_Sense_Square',
-            tag: '逆向根特徵反查',
-            formulaHtml: `<span class="whitespace-nowrap inline-block">x² = ${sqVal}，求 x = ？</span>`,
-            stage1Markup: `x = [input:ans:w-14]`,
-            stage1Ans: { ans: base.toString() },
-            stage2Markup: stage2Markup,
-            stage2Ans: stage2Ans,
-            stage2Hint: `觀察常數尾數 ${lastDigit}。想一想，哪些個位數的平方尾數會是這個數字？`
-          };
-          if (lastDigit !== 0 && lastDigit !== 5) q.interchangeableGroups = [['step1', 'step2']];
-          return q;
-        }
-      } else if (mode === 2) {
-        // --- 型式 B：高頻高次方反查 ---
-        const basesConfig = [
-          { b: 2, e: randInt(3, 8) },  
-          { b: 3, e: randInt(3, 5) },  
-          { b: 5, e: randInt(2, 4) }   
-        ];
-        const config = basesConfig[Math.floor(Math.random() * basesConfig.length)];
-        const b = config.b;
-        const e = config.e;
-        const powVal = Math.pow(b, e);
-
-        let seqLines = [];
-        let currentVal = b;
-        for (let i = 2; i < e; i++) {
-          let nextVal = currentVal * b;
-          seqLines.push(`<span class="inline-flex items-center bg-slate-900/90 px-1.5 py-0.5 rounded text-slate-300 font-math">${currentVal} × ${b} = ${nextVal}</span>`);
-          currentVal = nextVal;
-        }
-        
-        const lastPrevVal = currentVal;
-        const lastLine = `<span class="inline-flex items-center bg-slate-950 border border-slate-700 px-2 py-0.5 rounded text-indigo-300 font-bold font-math">${lastPrevVal} × ${b} = [input:step1:w-14]</span>`;
-        const seqHtml = `<div class="flex flex-wrap gap-1.5 justify-center py-1.5 items-center leading-loose">${seqLines.join(' ➔ ')}${seqLines.length > 0 ? ' ➔ ' : ''}${lastLine}</div>`;
-
-        return {
-          category: 'Common_Sense_Log',
-          tag: '高頻指數反查',
-          formulaHtml: `<span class="whitespace-nowrap inline-block text-base font-bold bg-slate-950 px-3 py-1 rounded-lg border border-slate-700/60 font-math">${b}<sup>x</sup> = ${powVal}，求 x = ？</span>`,
-          stage1Markup: `x = [input:ans:w-14]`,
-          stage1Ans: { ans: e.toString() },
-          stage2Markup: `
-            <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-3 text-left w-full space-y-2 animate-fade-in">
-              <div class="flex items-center space-x-2 text-indigo-300 font-bold text-[13px]">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                <span>連乘運算軌跡</span>
-              </div>
-              <div class="text-[13px] text-slate-300 leading-relaxed space-y-1.5 font-sans">
-                <p>我們一步步把底數 <span class="text-amber-400 font-bold font-math">${b}</span> 連乘乘開來觀察：</p>
-                ${seqHtml}
-              </div>
-            </div>
-            <div class="pt-2 flex flex-col items-center justify-center space-y-1 text-sm md:text-base font-bold leading-relaxed">
-              <p>1. 乘到最後一階的值是多少？請在上方虛線格填入。</p>
-              <p>2. 數一數，一共是幾個 <span class="text-amber-400 font-bold font-math">${b}</span> 連乘呢？</p>
-              <p class="pt-1.5">結論答案： x = [input:ans2:w-14]</p>
-            </div>
-          `,
-          stage2Ans: { step1: powVal.toString(), ans2: e.toString() },
-          stage2Hint: `請試著利用連乘，找出 ${b} 連續乘以自己幾次後，會剛好等於 ${powVal}。`
-        };
-      } 
-      else if (mode === 3) {
-        // --- 型式 C：畢氏定理黃金邊長縮放 (圖形搭配文字出題) ---
-        const triplets = [ [3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25] ];
-        const trip = triplets[Math.floor(Math.random() * triplets.length)];
-        const m = randInt(1, 3); 
-        const isHypotenuse = Math.random() > 0.5;
-
-        if (isHypotenuse) {
-          const sideA = trip[0] * m;
-          const sideB = trip[1] * m;
-          const ans = trip[2] * m;
-          return {
-            category: 'Common_Sense_Geometry',
-            tag: '畢氏邊長縮放',
-            formulaHtml: `
-              <div class="text-center w-full">
-                <p class="mb-1 text-sm md:text-base leading-relaxed font-bold">直角三角形兩<span class="text-amber-400 font-black px-0.5">股</span>為 ${sideA}、${sideB}，求<span class="text-amber-400 font-black px-0.5">斜邊</span> = ？</p>
-                <canvas id="q-geom-canvas" width="200" height="130" class="mx-auto my-2 bg-slate-950 rounded-lg border border-slate-800/80 shadow-md"></canvas>
-              </div>
-            `,
-            stage1Markup: `斜邊 = [input:ans:w-14]`,
-            stage1Ans: { ans: ans.toString() },
-            stage2Markup: `
-              <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-3 text-left w-full space-y-2 animate-fade-in">
-                <div class="flex items-center space-x-2 text-indigo-300 font-bold text-[13px]">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                  <span>幾何比例拆解線索</span>
-                </div>
-                <div class="text-[13px] text-slate-300 leading-relaxed space-y-1.5 font-sans">
-                  <p>1. 尋找兩股最簡整數比： <span class="bg-slate-950 px-1.5 py-0.5 rounded font-math">${sideA} : ${sideB} = ${trip[0]} : ${trip[1]}</span></p>
-                  <p>2. 對齊黃金比例： 這是最簡比為 <span class="bg-slate-950 px-1.5 py-0.5 rounded font-math">${trip[0]} : ${trip[1]} : [input:step1:w-11]</span> 的直角三角形。</p>
-                  <p>3. 觀察放大倍數： 目前各邊長是放大為原來的 [input:step2:w-11] 倍。</p>
-                </div>
-              </div>
-              <div class="pt-2 flex items-center justify-center space-x-1.5 text-sm md:text-base font-bold leading-relaxed">
-                <span>還原斜邊： ${trip[2]} × 倍數 = </span>[input:ans2:w-14]
-              </div>
-            `,
-            stage2Ans: { step1: trip[2].toString(), step2: m.toString(), ans2: ans.toString() },
-            stage2Hint: "先求兩股最簡比，對齊直角三角形黃金整數比，再放大還原斜邊！",
-            geomParams: { sideA: sideA, sideB: sideB, sideC: 'x', unknown: 'hypotenuse' }
-          };
-        } else {
-          const sideA = trip[0] * m;
-          const sideB = trip[1] * m;
-          const ans = sideB; 
-          const hyp = trip[2] * m;
-          return {
-            category: 'Common_Sense_Geometry',
-            tag: '畢氏邊長縮放',
-            formulaHtml: `
-              <div class="text-center w-full">
-                <p class="mb-1 text-sm md:text-base leading-relaxed font-bold">直角三角形<span class="text-amber-400 font-black px-0.5">斜邊</span>為 ${hyp}，一<span class="text-amber-400 font-black px-0.5">股</span>為 ${sideA}，求另一<span class="text-amber-400 font-black px-0.5">股</span> = ？</p>
-                <canvas id="q-geom-canvas" width="200" height="130" class="mx-auto my-2 bg-slate-950 rounded-lg border border-slate-800/80 shadow-md"></canvas>
-              </div>
-            `,
-            stage1Markup: `另一股 = [input:ans:w-14]`,
-            stage1Ans: { ans: ans.toString() },
-            stage2Markup: `
-              <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-3 text-left w-full space-y-2 animate-fade-in">
-                <div class="flex items-center space-x-2 text-indigo-300 font-bold text-[13px]">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                  <span>幾何比例拆解線索</span>
-                </div>
-                <div class="text-[13px] text-slate-300 leading-relaxed space-y-1.5 font-sans">
-                  <p>1. 尋找已知邊最簡整數比： <span class="bg-slate-950 px-1.5 py-0.5 rounded font-math">${sideA} : ${hyp} = ${trip[0]} : ${trip[2]}</span></p>
-                  <p>2. 對齊黃金比例： 這是最簡比為 <span class="bg-slate-950 px-1.5 py-0.5 rounded font-math">${trip[0]} : [input:step1:w-11] : ${trip[2]}</span> 的直角三角形。</p>
-                  <p>3. 觀察放大倍數： 目前各邊長是放大為原來的 [input:step2:w-11] 倍。</p>
-                </div>
-              </div>
-              <div class="pt-2 flex items-center justify-center space-x-1.5 text-sm md:text-base font-bold leading-relaxed">
-                <span>還原另一股： ${trip[1]} × 倍數 = </span>[input:ans2:w-14]
-              </div>
-            `,
-            stage2Ans: { step1: trip[1].toString(), step2: m.toString(), ans2: ans.toString() },
-            stage2Hint: "找出斜邊與一股的最簡比，對齊黃金整數比，再乘以倍數還原另一股！",
-            geomParams: { sideA: sideA, sideB: 'x', sideC: hyp, unknown: 'legB' }
-          };
-        }
-      } else {
-        // --- 型式 D：大數拆解與原子分數累積 ---
-        const subtype = randInt(1, 3);
-        if (subtype === 1) {
-          // 子類 1：高頻因數拆解 (如 96 = 16 * 6)
-          const pairs = [ [96, 16, 6], [144, 9, 16], [72, 4, 18], [96, 24, 4], [75, 15, 5], [72, 12, 6] ];
-          const item = pairs[Math.floor(Math.random() * pairs.length)];
-          const num = item[0];
-          const factor1 = item[1];
-          const factor2 = item[2];
-
-          return {
-            category: 'Common_Sense_Factor',
-            tag: '大數因數拆解',
-            formulaHtml: `<span class="whitespace-nowrap inline-block text-base font-bold bg-slate-950 px-3 py-1 rounded-lg border border-slate-700/60 font-math">${num} = ${factor1} × x，求 x = ？</span>`,
-            stage1Markup: `x = [input:ans:w-14]`,
-            stage1Ans: { ans: factor2.toString() },
-            stage2Markup: `
-              <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-3 text-left w-full space-y-2 animate-fade-in">
-                <div class="flex items-center space-x-2 text-indigo-300 font-bold text-[13px]">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                  <span>大數除法逆向反查</span>
-                </div>
-                <div class="text-[13px] text-slate-300 leading-relaxed space-y-1.5 font-sans">
-                  <p>思考：我們可以利用乘法的逆運算「除法」來反推未知數：</p>
-                  <p class="inline-flex items-center bg-slate-950 px-2 py-0.5 rounded font-math">${num} ÷ ${factor1} = [input:step1:w-14]</p>
-                </div>
-              </div>
-              <div class="pt-2 flex items-center justify-center space-x-1.5 text-sm md:text-base font-bold leading-relaxed">
-                <span>所以未知數： x = </span>[input:ans2:w-14]
-              </div>
-            `,
-            stage2Ans: { step1: factor2.toString(), ans2: factor2.toString() },
-            stage2Hint: "請運用除法直覺，將乘積除以已知因數，即可求得另一因數答案。"
-          };
-        } else if (subtype === 2) {
-          // 子類 2：小數轉最簡分數
-          const pairs = [ ["0.375", "3", 3], ["0.625", "5", 5], ["0.875", "7", 7], ["0.125", "1", 1] ];
-          const item = pairs[Math.floor(Math.random() * pairs.length)];
-          const decimal = item[0];
-          const numStr = item[1];
-          const count = item[2];
-
-          return {
-            category: 'Common_Sense_Fraction',
-            tag: '小數轉換分數',
-            formulaHtml: `請將小數 <span class="text-amber-400 font-black font-math text-base">${decimal}</span> 化為最簡分數`,
-            stage1Markup: `[fraction:ans_num:ans_den]`,
-            stage1Ans: { ans_num: numStr, ans_den: "8" },
-            stage2Markup: `
-              <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-3 text-left w-full space-y-2 animate-fade-in">
-                <div class="flex items-center space-x-2 text-indigo-300 font-bold text-[13px]">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                  <span>原子分數累積法</span>
-                </div>
-                <div class="text-[13px] text-slate-300 leading-relaxed space-y-1.5 font-sans">
-                  <p>1. 記住黃金基準數感： <span class="bg-slate-950 px-1.5 py-0.5 rounded text-amber-300 font-bold font-math">0.125 = 1/8</span></p>
-                  <p>2. 計算累積倍數： ${decimal} 裡面包含了幾個 0.125 呢？</p>
-                  <p class="inline-flex items-center bg-slate-950 px-2 py-0.5 rounded font-math">0.125 × [input:step1:w-12] = ${decimal}</p>
-                </div>
-              </div>
-              <div class="pt-2 flex items-center justify-center space-x-1.5 text-sm md:text-base font-bold leading-relaxed">
-                <span>所以最簡分數答案為：</span>[fraction:ans2_num:ans2_den]
-              </div>
-            `,
-            stage2Ans: { step1: count.toString(), ans2_num: numStr, ans2_den: "8" },
-            stage2Hint: "請記住基準數 0.125 = 1/8，並在大腦中利用倍數裝載累積得出答案。"
-          };
-        } else {
-          // 子類 3：分數轉小數
-          const pairs = [ ["0.375", "3", 3], ["0.625", "5", 5], ["0.875", "7", 7], ["0.125", "1", 1] ];
-          const item = pairs[Math.floor(Math.random() * pairs.length)];
-          const decimal = item[0];
-          const numStr = item[1];
-          const count = item[2];
-
-          return {
-            category: 'Common_Sense_Fraction',
-            tag: '分數轉換小數',
-            formulaHtml: `請將分數 <span class="inline-flex flex-col items-center justify-center align-middle mx-1 font-math font-bold"><span class="text-sm text-slate-100">${numStr}</span><span class="w-5 h-[1.5px] bg-slate-400 my-0.5"></span><span class="text-sm text-slate-100">8</span></span> 化為小數`,
-            stage1Markup: `[input:ans:w-18]`,
-            stage1Ans: { ans: decimal },
-            stage2Markup: `
-              <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-3 text-left w-full space-y-2 animate-fade-in">
-                <div class="flex items-center space-x-2 text-indigo-300 font-bold text-[13px]">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                  <span>原子分數累積法</span>
-                </div>
-                <div class="text-[13px] text-slate-300 leading-relaxed space-y-1.5 font-sans">
-                  <p>1. 記住黃金基準數感： <span class="bg-slate-950 px-1.5 py-0.5 rounded text-amber-300 font-bold font-math">1/8 = 0.125</span></p>
-                  <p>2. 計算倍數擴大： ${numStr}/8 是 1/8 的 ${numStr} 倍：</p>
-                  <p class="inline-flex items-center bg-slate-950 px-2 py-0.5 rounded font-math">0.125 × ${numStr} = [input:step1:w-16]</p>
-                </div>
-              </div>
-              <div class="pt-2 flex items-center justify-center space-x-1.5 text-sm md:text-base font-bold leading-relaxed">
-                <span>所以小數答案為：</span>[input:ans2:w-18]
-              </div>
-            `,
-            stage2Ans: { step1: decimal, ans2: decimal },
-            stage2Hint: "利用 1/8 = 0.125 做基準，乘上分子對應的倍數即可瞬間心算答案。"
-          };
-        }
+    // Six independent pools. Draw without replacement within each practice set.
+    function buildNumberSense(count) {
+      if (count > 30) {
+        const result = [];
+        while (result.length < count) result.push(...buildNumberSense(30));
+        return result.slice(0,count);
       }
+      const quota = {10:[2,2,1,1,2,2],20:[4,3,3,3,4,3],30:[6,4,5,5,6,4]}[count];
+      if (!quota) throw Error('常用數感題數須為 10、20 或 30');
+      const bases = shuffled([...Array.from({length:20},(_,i)=>i+1),25,30]);
+      const questions = bases.slice(0,quota[0]+quota[1]).map((n,i)=>squareSense(n,i>=quota[0]));
+      const powers = [[2,3],[2,4],[2,5],[2,6],[2,7],[2,8],[2,9],[2,10],[3,3],[3,4],[3,5],[5,2],[5,3],[5,4]];
+      for (const [b,e] of shuffled(powers).slice(0,quota[2])) questions.push(powerSense(b,e));
+      const factors = [[16,6],[9,16],[4,18],[24,4],[15,5],[12,6],[14,9],[18,8],[25,8],[32,4],[15,12],[12,11],[16,8],[25,12],[12,15]];
+      for (const [f,x] of shuffled(factors).slice(0,quota[3])) {
+        const n=f*x, part=f%2===0?2:f%3===0?3:5;
+        questions.push(senseItem('Factor','因數與倍數',n+' = '+f+' × x，求 x = ？',x,
+          '把 '+f+' 拆成 '+part+' × '+f/part+'，分兩次除。',
+          n+' ÷ '+part,n/part,'上一步的商 ÷  '+f/part));
+      }
+      const fractions=shuffled([[1,2],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5],[1,8],[3,8],[5,8],[7,8],[1,10],[3,10],[7,10],[1,20],[3,20],[9,20]]);
+      const directions=shuffled(['fd','df','fp','pf','dp','pd']);
+      for(let i=0;i<quota[4];i++) questions.push(convertSense(...fractions[i],directions[i]));
+      const tricks=shuffled([25,125,5,99,15]);
+      for (const k of tricks.slice(0,quota[5])) questions.push(trickSense(k));
+      return shuffled(questions);
+    }
+
+    function senseItem(key,tag,formulaHtml,answer,stage2Hint,first,value,last) {
+      return {category:'Common_Sense_'+key,tag,formulaHtml,stage2Hint,
+        stage1Markup:'[input:ans:w-16]',stage1Ans:{ans:String(answer)},
+        stage2Markup:'<div class="w-full text-sm space-y-3"><p>'+first+' = [input:step1:w-16]</p><p>'+last+' = [input:ans2:w-16]</p></div>',
+        stage2Ans:{step1:String(value),ans2:String(answer)}};
+    }
+
+    function trickSense(k) {
+      const group={25:4,125:8,5:2,99:1,15:2}[k];
+      const n=group*(k===99?randInt(13,48):randInt(3,12));
+      const prompt=k+' × '+n;
+      if(k===99) return senseItem('Trick','湊整與巧算',prompt,k*n,
+        '把 99 看成 100 − 1，先算 100 份，再減掉 1 份。','100 × '+n,100*n,'上一步的積 − '+n);
+      const unit=k*group;
+      return senseItem('Trick','湊整與巧算',prompt,k*n,
+        k+' × '+group+' = '+unit+'。想想 '+n+' 能分成幾組 '+group+'。',
+        n+' ÷ '+group,n/group,'組數 × '+unit);
+    }
+
+    function convertSense(n,d,dir) {
+      const [from,to]=dir, dec=n/d, pct=dec*100;
+      const label={f:'分數',p:'百分率',d:'小數'};
+      const shown={f:n+'/'+d,p:pct+'%',d:String(dec)};
+      const q={category:'Common_Sense_Fraction',tag:label[from]+'轉換'+label[to],
+        formulaHtml:shown[from]+' 化為'+label[to]};
+      const field=id=>to==='f'?'[fraction:'+id+'_num:'+id+'_den]':'[input:'+id+':w-20]'+(to==='p'?' %':'');
+      const answer=id=>to==='f'?{[id+'_num']:String(n),[id+'_den']:String(d)}:{[id]:String(to==='p'?pct:dec)};
+      let first,value,last,hint;
+      if(from==='f'){
+        first='1 ÷ '+d; value=1/d; last='上一步的值 × '+n+(to==='p'?' × 100':'');
+        hint='先求一份的小數，再乘分子。'+(to==='p'?'換成百分率時再乘 100，加上 %。':'');
+      } else if(to==='f'){
+        const scale=10**(String(dec).split('.')[1].length);
+        first=from==='p'?pct+' ÷ 100':dec+' × '+scale;
+        value=from==='p'?dec:dec*scale;
+        hint=(from==='p'?'先將百分率換成小數。':'')+'依小數位數選分母，再把分數約簡。';
+        last=(from==='p'?'用上一步的小數乘 '+scale+' 作分子':'用上一步的整數作分子')+'，分母用 '+scale+'，約分後';
+      } else {
+        const up=to==='p';
+        first=shown[from].replace('%','')+(up?' × 10':' ÷ 10');
+        value=up?n*10/d:pct/10;
+        last=up?'再乘 10':'再除以 10';
+        hint=up?'小數點往右移兩位，分兩次完成，再加上 %。':'百分率除以 100，分兩次把小數點往左移。';
+      }
+      return {...q,stage1Markup:field('ans'),stage1Ans:answer('ans'),stage2Hint:hint,
+        stage2Markup:'<div class="w-full text-sm space-y-3"><p>'+first+' = [input:step1:w-20]</p><p>'+last+' = '+field('ans2')+'</p></div>',
+        stage2Ans:{step1:String(value),...answer('ans2')}};
+    }
+
+    function squareSense(base,isReverse) {
+      const sqVal=base*base;
+      if(isReverse){
+        if(base===30) return senseItem('Square','逆向根特徵反查','x² = 900，求正數 x',30,
+          '900 = 9 × 100。先找平方等於 9 的正數，再乘以 10。',
+          '平方等於 9 的正數',3,'上一步的數 × 10');
+        const lower=base<=5?0:base<=10?5:base<=15?10:base<=20?15:20;
+        const high=lower+10;
+        const q=senseItem('Square','逆向根特徵反查','x² = '+sqVal+'，求正數 x',base,
+          '先看下方兩個平方數，再用尾數找出符合條件的正整數。',
+          '題目中 '+sqVal+' 的個位數',sqVal%10,'符合條件的 x');
+        q.stage2Markup='<p class="text-sm">'+lower+'² = '+lower**2+'，'+high+'² = '+high**2+'</p>'+q.stage2Markup;
+        return q;
+      }
+      if(base<=10) return senseItem('Square','常用平方',base+'²',sqVal,
+        '平方就是自己乘自己。先求少一組的積，再補回一組。',base+' × '+(base-1),base*(base-1),'上一步的積 + '+base);
+      const a=base>=25?20:10,b=base-a;
+      return {
+        category: 'Common_Sense_Square',
+        tag: '平方數與面積模型',
+        formulaHtml: `${base}²`,
+        stage1Markup: `[input:ans:w-16]`,
+        stage1Ans: { ans: sqVal.toString() },
+        stage2Markup: `
+          <div class="flex flex-col items-center w-full">
+            <canvas id="area-canvas" width="160" height="160" class="mb-2 bg-slate-950 rounded-lg border border-slate-700"></canvas>
+            <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-3 text-left w-full">
+              <span class="flex flex-wrap gap-1 items-center text-sm font-bold text-indigo-300">
+                (${a} + ${b})² = ${a*a} + [input:step1:w-14] + [input:step2:w-14] + ${b*b}
+              </span>
+            </div>
+          </div>
+          <div class="pt-2 flex items-center justify-center space-x-1.5 text-sm font-bold">
+            <span>結論解答 = </span>[input:ans2:w-16]
+          </div>
+        `,
+        stage2Ans: { step1: (a * b).toString(), step2: (b * a).toString(), ans2: sqVal.toString() },
+        stage2Hint: "利用平方公式幾何積木模型來理解它，點擊空格來完成拼圖！",
+        a: a,
+        b: b,
+        interchangeableGroups: [['step1', 'step2']]
+      };
+    }
+
+    function powerSense(b,e){
+      const powVal = Math.pow(b, e);
+
+      let seqLines = [];
+      let currentVal = b;
+      for (let i = 2; i < e; i++) {
+        let nextVal = currentVal * b;
+        seqLines.push(`<span class="inline-flex items-center bg-slate-900/90 px-1.5 py-0.5 rounded text-slate-300 font-math">${currentVal} × ${b} = ${nextVal}</span>`);
+        currentVal = nextVal;
+      }
+
+      const lastPrevVal = currentVal;
+      const lastLine = `<span class="inline-flex items-center bg-slate-950 border border-slate-700 px-2 py-0.5 rounded text-indigo-300 font-bold font-math">${lastPrevVal} × ${b} = [input:step1:w-14]</span>`;
+      const seqHtml = `<div class="flex flex-wrap gap-1.5 justify-center py-1.5 items-center leading-loose">${seqLines.join(' ➔ ')}${seqLines.length > 0 ? ' ➔ ' : ''}${lastLine}</div>`;
+
+      return {
+        category: 'Common_Sense_Log',
+        tag: '高頻指數反查',
+        formulaHtml: `<span class="whitespace-nowrap inline-block text-base font-bold bg-slate-950 px-3 py-1 rounded-lg border border-slate-700/60 font-math">${b}<sup>x</sup> = ${powVal}，求 x = ？</span>`,
+        stage1Markup: `x = [input:ans:w-14]`,
+        stage1Ans: { ans: e.toString() },
+        stage2Markup: `
+          <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-3 text-left w-full space-y-2 animate-fade-in">
+            <div class="flex items-center space-x-2 text-indigo-300 font-bold text-[13px]">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <span>連乘運算軌跡</span>
+            </div>
+            <div class="text-[13px] text-slate-300 leading-relaxed space-y-1.5 font-sans">
+              <p>我們一步步把底數 <span class="text-amber-400 font-bold font-math">${b}</span> 連乘乘開來觀察：</p>
+              ${seqHtml}
+            </div>
+          </div>
+          <div class="pt-2 flex flex-col items-center justify-center space-y-1 text-sm md:text-base font-bold leading-relaxed">
+            <p>1. 乘到最後一階的值是多少？請在上方虛線格填入。</p>
+            <p>2. 數一數，一共是幾個 <span class="text-amber-400 font-bold font-math">${b}</span> 連乘呢？</p>
+            <p class="pt-1.5">結論答案： x = [input:ans2:w-14]</p>
+          </div>
+        `,
+        stage2Ans: { step1: powVal.toString(), ans2: e.toString() },
+        stage2Hint: `數一數，幾個 ${b} 相乘會得到 ${powVal}？`
+      };
+
     }
 
     // V1 bank: [primitive legs/hypotenuse, scale]. Band measures arithmetic load.
@@ -1679,12 +1490,13 @@
       if (difficulty === 'factorization') return buildFactorizationSessionQuestions(count);
       if (difficulty === 'radicals') return buildRadicalQuestions(count);
       if (difficulty === 'pythagorean') return buildPythagoreanQuestions(count);
+      if (difficulty === 4) return buildNumberSense(count);
       const qs = [];
       for (let i = 0; i < count; i++) {
         if (difficulty === 1) qs.push(generateDiff1Question(i));
         else if (difficulty === 2) qs.push(generateDiff2Question(i));
         else if (difficulty === 3) qs.push(generateDiff3Question(i));
-        else qs.push(generateDiff4Question(i)); 
+
       }
       return qs;
     }
@@ -3077,7 +2889,8 @@
       for (const prefix of fractionPrefixes) {
         const numKey = prefix + '_num'; const denKey = prefix + '_den';
         validatedKeys.add(numKey); validatedKeys.add(denKey);
-        const uNum = parseInt(userValues[numKey], 10); const uDen = parseInt(userValues[denKey], 10);
+        const readInteger = raw => /^-?\d+$/.test(raw) ? Number(raw) : NaN;
+        const uNum = readInteger(userValues[numKey]), uDen = readInteger(userValues[denKey]);
         const eNum = parseInt(expectedAns[numKey], 10); const eDen = parseInt(expectedAns[denKey], 10);
         const numEl = document.querySelector(`[data-input-id="q_${state.currentIndex}_${numKey}"]`);
         const denEl = document.querySelector(`[data-input-id="q_${state.currentIndex}_${denKey}"]`);
@@ -3529,8 +3342,9 @@
         'Formula_Identity': "💡 今日計算盲點：乘法公式巧算找得很準，但可能在中間項「 2ab 」的相乘或是小數點位數上大意了。心算 (a + b)² 時，務必確認 2 乘以 a 再乘以 b 這一步，加油！",
         'Common_Sense_Square': "💡 今日計算盲點：常用平方與根號反查的特徵還不夠熟練。建議多觀察平方公式面積模型的切分比例，或是尾數特徵（例如尾數 9 只可能是 3 或 7 的平方產生的），這能幫你光速鎖定答案！",
         'Common_Sense_Log': "💡 今日計算盲點：2、3、5 的高次方乘方速度稍慢。建議在大腦中建立連續加倍 or 三倍的「階梯體感」，把這些高頻數固化成大腦的硬體加速直覺！",
-        'Common_Sense_Geometry': "💡 今日計算盲點：直角三角形幾何縮放被卡住了。記得先用最簡比對齊（3:4:5、5:12:13 等），看破它是放大幾倍的變形，就能直接秒殺！",
-        'Common_Sense_Fraction': "💡 今日計算盲點：小數與最簡分數的轉換不夠敏銳。記住 1/8 = 0.125 這個核心起點，它的奇數倍（3倍=0.375, 5倍=0.625）就能瞬間在腦中秒殺反射！"
+        'Common_Sense_Trick': '先找能湊整的組合。25 × 4 是 100，125 × 8 是 1000。遇到 99，可以先算 100 份再減 1 份。',
+        'Common_Sense_Factor': '把除數拆成兩個小因數，例如除以 16 可以先除以 2，再除以 8。',
+        'Common_Sense_Fraction': '分數可用分子除以分母換成小數。換成百分率時，將小數乘以 100，再加上 %。'
       };
       return diagnosisMap[worstCategory] || "💡 今日計算盲點：主要是微小的失誤（例如不小心把加法看成減法，或是九九乘法手快寫錯）。這代表你的數學理解力極強，只要在送出答案前「多停留一秒鐘」核對，表現值就會無懈可擊！";
     }
@@ -3547,7 +3361,7 @@
       document.getElementById('top-stats').classList.add('hidden');
       document.getElementById('setup-panel').classList.remove('hidden');
       scrollMainToTop();
-      selectDifficulty(1); selectCount(10);
+      selectGrade(gradeLevels[2].includes(state.difficulty)?2:1); selectCount(10);
     }
 
     function updateProgress() {
@@ -3566,6 +3380,18 @@
       if (topProgressText) topProgressText.textContent = `${current} / ${total}`;
       if (gameStars) gameStars.textContent = state.goldenStars;
       if (topStars) topStars.textContent = state.goldenStars;
+    }
+
+    const gradeLevels = {1:[1,2,4],2:[3,'pythagorean','radicals','factorization','quadratic']};
+    const gradeKey = 'math-mental.grade';
+    function selectGrade(grade) {
+      const levels = gradeLevels[grade];
+      for (const n of [1,2]) {
+        document.getElementById('grade-'+n).setAttribute('aria-pressed',String(n===grade));
+        for(const id of gradeLevels[n]) document.getElementById('btn-diff-'+id).hidden = n!==grade;
+      }
+      if(!levels.includes(state.difficulty)) selectDifficulty(levels[0]);
+      try { window.localStorage.setItem(gradeKey,String(grade)); } catch {}
     }
 
     function selectDifficulty(diff) {
@@ -3653,8 +3479,8 @@
       scrollMainToTop();
 
       const challengeLabels = {
-        1: '挑戰 1：基礎四則 & 指數', 2: '挑戰 2：一元一次方程式',
-        3: '挑戰 3：乘法公式巧算', 4: '挑戰 4：常用數感特訓',
+        1: '基礎四則 & 指數', 2: '一元一次方程式',
+        3: '乘法公式巧算', 4: '常用數感特訓',
         pythagorean: '畢氏定理特訓', radicals: '根式運算特訓',
         factorization: '因式分解特訓', quadratic: '一元二次方程式特訓'
       };
@@ -3818,7 +3644,10 @@
     }
 
     window.onload = function() { 
-      selectDifficulty(1); 
+      let grade = 1;
+      try { if(window.localStorage.getItem(gradeKey) === "2") grade=2; } catch {}
+      selectDifficulty(gradeLevels[grade][0]);
+      selectGrade(grade);
       selectCount(10); 
     }
   </script>

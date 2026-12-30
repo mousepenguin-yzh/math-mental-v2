@@ -29,7 +29,9 @@ for(const [size,quota] of [[10,[2,4,2,1,1]],[20,[3,8,4,3,2]],[30,[4,12,6,5,3]]])
 test('mental arithmetic limits for both square bases and the ordinary formula',()=>{
   const familiar=n=>Math.abs(n)<=20 || [25,30].includes(Math.abs(n));
   for(let i=0;i<100;i++)for(const q of buildQuadratics(30)){
-    assert.ok(!['4x² + 4x − 2 = 0','x² − 44x + 481 = 0'].includes(q.formulaHtml));
+    // Classification only asks for the sign of D. No radical simplification there.
+    if(q.category==='Quad2')assert.notEqual(q.formulaHtml,'4x² + 4x − 2 = 0');
+    if(q.category==='Quad1')assert.notEqual(q.formulaHtml,'x² − 44x + 481 = 0');
     const values=q.steps.map(s=>s.value);
     if(['Quad1','Quad4'].includes(q.category))assert.ok(familiar(values[0]));
     if(q.category==='Quad1' && Number.isInteger(Math.sqrt(values[2])))assert.ok(familiar(Math.sqrt(values[2])));
