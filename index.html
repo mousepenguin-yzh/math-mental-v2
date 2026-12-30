@@ -387,6 +387,16 @@
             </div>
             <div class="w-3.5 h-3.5 rounded-full border border-slate-600 flex items-center justify-center check-dot shrink-0 ml-2"></div>
           </button>
+          <button onclick="selectDifficulty('quadratic')" id="btn-diff-quadratic" class="diff-btn w-full text-left p-2 rounded-xl border border-slate-700 bg-slate-800/40 hover:bg-slate-700/30 transition-all flex items-center justify-between group">
+            <div class="flex items-center space-x-2.5 min-w-0">
+              <div class="bg-teal-500/10 text-teal-400 w-7 h-7 rounded-lg flex items-center justify-center shrink-0"><span class="font-math font-black text-xs">08</span></div>
+              <div class="min-w-0">
+                <h3 class="font-bold text-sm text-slate-100 group-hover:text-white">一元二次方程式特訓</h3>
+                <p class="text-[11px] text-slate-300">選擇解法、配方、公式解與實根判斷</p>
+              </div>
+            </div>
+            <div class="w-3.5 h-3.5 rounded-full border border-slate-600 flex items-center justify-center check-dot shrink-0 ml-2"></div>
+          </button>
         </div>
       </div>
 
@@ -671,6 +681,8 @@
 
   <!-- 因式分解 V1 數學核心模組橋接（與 Node 測試共用同一份正式模組） -->
   <script type="module">
+    import { buildQuadratics } from './src/quadratic.mjs';
+    window.buildQuadratics = buildQuadratics;
     import {
       factorizationLimits,
       parseFactorizationAnswer,
@@ -1663,6 +1675,7 @@
     }
 
     function buildQuestions(difficulty, count) {
+      if (difficulty === 'quadratic') return window.buildQuadratics(count);
       if (difficulty === 'factorization') return buildFactorizationSessionQuestions(count);
       if (difficulty === 'radicals') return buildRadicalQuestions(count);
       if (difficulty === 'pythagorean') return buildPythagoreanQuestions(count);
@@ -2028,6 +2041,7 @@
     }
 
     document.addEventListener('keydown', (e) => {
+      if (state.difficulty === 'quadratic') return;
       if (!canAnswer()) return;
       if (document.getElementById('game-panel').classList.contains('hidden')) return;
       const mode = getActiveInputMode();
@@ -3491,6 +3505,11 @@
       }
 
       const diagnosisMap = {
+        Quad0: '先找題目給的線索。已經是平方等於常數時，可以直接開平方。',
+        Quad1: '配方時先把一次項係數除以 2，再將這個數的平方加到等式兩邊。',
+        Quad2: '套公式時分別檢查 −b、判別式與分母 2a，記得整個分子都要除。',
+        Quad3: '判別式為正有兩相異實根，為零有重根，為負則無實根。',
+        Quad4: '先配方，再從根的條件反推右邊的值。重根時右邊等於 0。',
         'Factorization_Common': '💡 提公因式練習重點：先同時檢查數字係數的最大公因數與各項共有的 x，提出公因式後確認括號內已沒有共同因數。',
         'Factorization_Formula': '💡 乘法公式與兩步驟分解重點：先看能不能提出數字公因數，再辨認平方差 a²−b²=(a+b)(a−b) 或完全平方 (x±b)² 的結構。',
         'Factorization_Quadratic': '💡 二次式配對練習重點：找兩個整數使「和等於一次項係數、積等於常數項」；常數為負時兩數異號，常數為正時兩數同號。',
@@ -3637,11 +3656,92 @@
         1: '挑戰 1：基礎四則 & 指數', 2: '挑戰 2：一元一次方程式',
         3: '挑戰 3：乘法公式巧算', 4: '挑戰 4：常用數感特訓',
         pythagorean: '畢氏定理特訓', radicals: '根式運算特訓',
-        factorization: '因式分解特訓'
+        factorization: '因式分解特訓', quadratic: '一元二次方程式特訓'
       };
       document.getElementById('difficulty-label').textContent = challengeLabels[state.difficulty];
       
       loadQuestion();
+    }
+
+    function renderQuadratic(q) {
+      const area = document.getElementById('stage-1-input-area');
+      const prompt = document.getElementById('stage-1-prompt');
+      document.getElementById('keyboard-panel').classList.add('hidden');
+      const guided = q.enteredStage2;
+      const pos = q.stepIndex || 0;
+      const current = guided && q.steps[pos];
+      prompt.textContent = current ? '訂正 '+(pos+1)+' / '+q.steps.length :
+        (guided ? '再試一次 · ' : '')+q.prompt;
+      const completed = q.steps.slice(0,pos).map(s =>
+        '<div class="text-xs text-left text-teal-300 mb-2">'+s.label+'　'+s.value+'</div>').join('');
+      area.innerHTML = '<div class="w-full text-center px-1">'+completed+
+        (current ? '<label class="block text-sm mb-3">'+current.label+
+          '<input aria-label="訂正答案" inputmode="numeric" maxlength="6" autocomplete="off" class="block rounded-xl bg-slate-900 text-center text-xl w-full py-3 mt-3 border border-indigo-400"></label>'+
+          '<button type="button" class="rounded-lg bg-slate-700 py-2 px-5 mb-2">切換正負號 ±</button>' :
+          q.choices.map((v,i)=>'<button aria-pressed="false" class="block w-full rounded-xl p-3 text-base text-left border border-slate-600 mb-2 bg-slate-800" type="button"><span class="mr-4 text-indigo-300">'+
+          'ABCD'[i]+'</span>'+v+'</button>').join(''))+
+        '<div role="status" class="text-amber-300 text-sm my-2"></div>'+
+        '<button type="button" class="w-full bg-indigo-600 rounded-xl py-3 font-bold disabled:opacity-50" disabled>確認答案</button></div>';
+      const buttons = [...area.querySelectorAll('button')];
+      const submit = buttons.pop();
+      const status = area.querySelector('[role=status]');
+      const input = area.querySelector('input');
+      let choice;
+      const active = () => canAnswer() && state.questions[state.currentIndex]===q && submit.isConnected;
+      if(current){
+        input.oninput = () => {submit.disabled=!/^-?\d+$/.test(input.value)};
+        buttons[0].onclick = () => {
+          input.value=input.value.startsWith('-')?input.value.slice(1):'-'+input.value;
+          input.oninput(); input.focus();
+        };
+        input.onkeydown = e => {if(e.key==='Enter' && !e.repeat)submit.click()};
+        status.textContent = pos===0 ? '先拆成小步驟，最後再回到原題。' : '';
+      } else {
+        buttons.forEach((b,i)=>b.onclick=()=>{
+          if(!active())return;
+          choice=q.choices[i];submit.disabled=false;
+          for(const el of buttons){
+            el.setAttribute('aria-pressed',String(el===b));
+            el.style.backgroundColor=el===b?'#4338ca':'';
+          }
+        });
+      }
+      submit.onclick = () => {
+        if(!active() || submit.disabled)return;
+        if(current){
+          if(Number(input.value)!==current.value){
+            status.textContent='再想想。'+current.hint;
+            input.select();return;
+          }
+          q.stepIndex=pos+1;
+        } else if(choice!==q.answer){
+          if(!guided){
+            state.errorLog[q.category]=(state.errorLog[q.category]||0)+1;
+            q.firstTry=false;q.enteredStage2=true;q.currentStage=2;q.errorLogged=true;
+          } else {
+            status.textContent=q.reason;return;
+          }
+        } else {
+          q.answerState='done';
+          q.outcome=guided?'guided':'first-try';
+          if(guided)state.guidedCount++;else state.goldenStars++;
+          updateProgress();
+          prompt.textContent=guided?'訂正完成':'答對了！';
+          area.innerHTML='<div class="w-full p-2 text-center"><div class="text-teal-300 font-bold mb-3">'+q.answer+
+            '</div><div class="text-sm mb-4">'+q.reason+'</div><button disabled class="bg-indigo-600 rounded-xl py-3 w-full">'+
+            (state.currentIndex+1===state.qCount?'查看結果':'下一題')+'</button></div>';
+          const next=area.querySelector('button');
+          setGameTimeout(()=>{next.disabled=false},300);
+          next.onclick=()=>{
+            if(state.isPlaying && !state.exitModalOpen && state.questions[state.currentIndex]===q && !next.disabled){
+              next.disabled=true;nextQuestion();
+            }
+          };
+          scrollMainToTop();return;
+        }
+        renderQuadratic(q);
+      };
+      scrollMainToTop();
     }
 
     function loadQuestion() {
@@ -3682,6 +3782,13 @@
         }, 20);
       }
 
+      if (q.levelId === 'quadratic') {
+        document.getElementById('stage-2-container').classList.remove('open');
+        document.getElementById('stage-2-input-area').innerHTML = '';
+        hideFeedback();
+        updateProgress();
+        return renderQuadratic(q);
+      }
       const stage1Area = document.getElementById('stage-1-input-area');
       if (q.levelId === 'factorization' && q.subtype === 'cross') {
         stage1Area.innerHTML = renderFactorizationCardGrid(q.cards, q.stage1SelectedCards, 1);
