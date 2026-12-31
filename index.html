@@ -288,6 +288,17 @@
       #setup-panel > div:first-child {display:none}
       #setup-panel {padding:12px}
     }
+    .review-box,.review-report {background:#10263a;border:1px solid #28536c;border-radius:14px;margin-bottom:10px;padding:10px}
+    .review-box,.review-heading,.review-row {display:flex;align-items:center;gap:7px;justify-content:space-between}
+    .review-box strong,.review-heading {color:#99f6e4;font-size:15px;font-weight:800}
+    .review-box small,.review-heading span {display:block;color:#cbd5e1;font-size:11px}
+    .review-box button {min-height:44px;flex:1;max-width:86px;border-radius:10px;font-weight:700;color:#ccfbf1;background:#164856;border:1px solid #25717b;font-size:15px}
+    .review-box button:hover,.review-box button:focus-visible {background:#0f766e}
+    .review-box div {margin-right:auto}
+    .review-row {font-size:13px;flex-wrap:wrap;margin-top:10px;gap:4px}
+    .review-row div {flex:0 0 100%;height:4px;background:#334155;border-radius:8px}
+    .review-row i {display:block;height:100%;background:#2dd4bf;border-radius:8px}
+    .review-row b {color:#e2e8f0}
   </style>
 </head>
 <body class="bg-slate-900 text-slate-100 font-sans flex flex-col overflow-hidden relative">
@@ -337,11 +348,17 @@
 
       <!-- 步驟一：選擇難度 -->
       <div class="mb-3">
-        <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">步驟一：選擇年級與關卡</label>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">選擇年級</label>
         <div role="group" aria-label="選擇年級" class="grade-picker">
           <button id="grade-1" aria-pressed="true" onclick="selectGrade(1)">國一<small>基礎數感與運算</small></button>
           <button id="grade-2" aria-pressed="false" onclick="selectGrade(2)">國二<small>代數與幾何</small></button>
         </div>
+        <div class="review-box">
+          <div><strong id="review-title">國一總複習</strong><small id="review-detail">混合 7 關，點題數開始</small></div>
+          <button id="review-30" onclick="startReview(30)">30 題</button>
+          <button id="review-50" onclick="startReview(50)">50 題</button>
+        </div>
+        <div class="text-xs font-bold text-slate-300 mb-1.5">單元練習</div>
         <div class="space-y-1.5">
           <button onclick="selectDifficulty(1)" id="btn-diff-1" class="diff-btn w-full text-left p-2 rounded-xl border border-slate-700 bg-slate-800/40 hover:bg-slate-700/30 transition-all flex items-center justify-between group">
             <div class="flex items-center space-x-2.5 min-w-0">
@@ -478,7 +495,7 @@
 
       <!-- 步驟二：選擇題數 -->
       <div class="mb-4">
-        <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">步驟二：設定本次挑戰題數</label>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">單元練習題數</label>
         <div class="grid grid-cols-3 gap-2">
           <button onclick="selectCount(10)" id="btn-count-10" class="count-btn py-2 rounded-lg border border-slate-700 bg-slate-800/30 hover:bg-slate-700/30 text-sm text-slate-200 font-math font-bold transition-all">10 題</button>
           <button onclick="selectCount(20)" id="btn-count-20" class="count-btn py-2 rounded-lg border border-slate-700 bg-slate-800/30 hover:bg-slate-700/30 text-sm text-slate-200 font-math font-bold transition-all">20 題</button>
@@ -645,6 +662,7 @@
         </div>
       </div>
 
+      <section id="review-report" class="review-report" hidden></section>
       <!-- 智慧盲點診斷結論區 -->
       <div class="bg-indigo-950/20 border border-indigo-500/20 rounded-xl p-3 mb-3">
         <div class="flex items-center space-x-1 text-indigo-300 mb-1.5">
@@ -3329,7 +3347,7 @@
       document.getElementById('star-rate-text').textContent = `${perfectRate}%`;
 
       const questions = Array.isArray(state.questions) ? state.questions : [];
-      const isFactorization = state.difficulty === 'factorization' || questions.some(q => q && q.levelId === 'factorization');
+      const isFactorization = (!state.reviewGrade && state.difficulty === 'factorization') || questions.some(q => q && q.levelId === 'factorization');
       const summary = {
         total: state.qCount,
         firstTry: 0,
@@ -3371,10 +3389,12 @@
       if (guidedLabel) {
         guidedLabel.textContent = isFactorization ? '一般訂正完成：' : '經引導答對（完成訂正）：';
       }
+      showReviewBreakdown(questions);
       document.getElementById('diagnosis-text').textContent = getDiagnosis(perfectRate);
     }
 
     function getDiagnosis(perfectRate) {
+      if(state.reviewGrade && perfectRate===100)return '所有單元都首次答對，這輪總複習全對！';
       if (perfectRate === 100 && state.difficulty === 'factorization') return '✨ 因式分解特訓全數首次答對！提公因式、乘法公式與十字交乘都很穩健，繼續保持這份代數直覺！';
       if (perfectRate === 100 && state.difficulty === 'radicals') return '✨ 根式特訓全數首次答對！繼續找平方因數、同類方根與乘除捷徑，建立心算直覺。';
       if (perfectRate === 100) return "✨ 完美神算手！你今天展現了驚人的專注力與精準的數感！無論是常數特徵、因數配對、去括號移項還是幾何縮放，都沒有被 any 陷阱迷惑。繼續保持，數學對你來說太簡單了！";
@@ -3434,6 +3454,7 @@
       document.getElementById('top-stats').classList.add('hidden');
       document.getElementById('setup-panel').classList.remove('hidden');
       scrollMainToTop();
+      state.reviewGrade=null;
       selectGrade(gradeLevels[2].includes(state.difficulty)?2:1); selectCount(10);
     }
 
@@ -3457,7 +3478,98 @@
 
     const gradeLevels = {1:[1,2,4,'factors','ratios','powers','line'],2:[3,'pythagorean','radicals','factorization','quadratic']};
     const gradeKey = 'math-mental.grade';
+    const reviewNames = {
+      1:'基礎四則與指數', 2:'一元一次方程式', 4:'常用數感與估算',
+      factors:'質因數與倍數', ratios:'比例與數量變化', powers:'指數律與科學記號',
+      line:'數線、絕對值與不等式', 3:'乘法公式巧算', pythagorean:'畢氏定理',
+      radicals:'根式運算', factorization:'因式分解', quadratic:'一元二次方程式'
+    };
+    const reviewTitle = grade => grade===1?'國一總複習':'國二總複習';
+
+    function reviewKey(q) {
+      return JSON.stringify([q.formulaHtml,q.prompt||'',q.questionKey||'',
+        q.choices && ['整除判斷','數量級比較'].includes(q.tag) ? [...q.choices].sort() : null]);
+    }
+
+    function buildReview(grade,count) {
+      if (![1,2].includes(grade) || ![30,50].includes(count)) throw Error('總複習設定有誤');
+      const levels=gradeLevels[grade];
+      const order=shuffled(levels);
+      const seen=new Set(), queues=new Map();
+      function sample(source,n){
+        const picked=[], types=new Set();
+        // Existing generators keep their own 10-question constraints and lesson logic.
+        for(let pass=0;pass<6 && picked.length<n;pass++){
+          const pool=source==='estimate'?window.buildGradeOne('estimate',10):
+            source===4?buildNumberSense(10):buildQuestions(source,10);
+          const candidates=shuffled(pool);
+          for(const varied of [true,false]){
+            for(const q of candidates){
+              if(picked.length===n)break;
+              const key=reviewKey(q);
+              const type=q.subtype||q.tag;
+              if(seen.has(key)||(varied && types.has(type)))continue;
+              picked.push(q);seen.add(key);types.add(type);
+            }
+          }
+        }
+        if(picked.length!==n)throw Error('總複習可用題目不足');
+        return picked;
+      }
+      order.forEach((level,i)=>{
+        const n=Math.floor(count/levels.length)+(i<count%levels.length?1:0);
+        const estimate=level===4?Math.floor(n/2):0;
+        const chosen=sample(level,n-estimate);
+        if(estimate)chosen.push(...sample('estimate',estimate));
+        queues.set(level,shuffled(chosen).map(q=>({...q,reviewLevel:level})));
+      });
+      const result=[];
+      while(result.length<count){
+        const round=shuffled(order.filter(level=>queues.get(level).length));
+        if(round.length===1 && result.at(-1)?.reviewLevel===round[0]){
+          const last=result.pop();
+          result.splice(result.length-1,0,last);
+        }
+        if(round.length>1 && result.at(-1)?.reviewLevel===round[0]){
+          [round[0],round[1]]=[round[1],round[0]];
+        }
+        for(const level of round)result.push(queues.get(level).pop());
+      }
+      return result;
+    }
+
+    function startReview(count){
+      if(state.isPlaying || ![30,50].includes(count))return;
+      const grade=gradeLevels[2].includes(state.difficulty)?2:1;
+      if(grade===1?!window.buildGradeOne:(!window.buildQuadratics||!getFactorizationCore())){
+        showFeedback(false,'題庫尚未載入，請重新整理後再試。');return;
+      }
+      const questions=buildReview(grade,count);
+      state.reviewGrade=grade;
+      state.qCount=count;
+      startGame(questions);
+    }
+
+    function showReviewBreakdown(questions){
+      const panel=document.getElementById('review-report');
+      panel.hidden=!state.reviewGrade;
+      panel.innerHTML='';
+      if(!state.reviewGrade)return;
+      const rows=gradeLevels[state.reviewGrade].map((id,i)=>{
+        const qs=questions.filter(q=>q.reviewLevel===id);
+        const hits=qs.filter(q=>q.outcome==='first-try').length;
+        const score=Math.round(100*hits/qs.length);
+        return '<div class="review-row"><span>'+state.reviewGrade+'-'+(i+1)+'　'+reviewNames[id]+
+          '</span><b>'+hits+' / '+qs.length+'</b><div><i style="width:'+score+'%"></i></div></div>';
+      });
+      panel.innerHTML='<div class="review-heading">'+reviewTitle(state.reviewGrade)+
+        '<span>首次答對 / 題數</span></div>'+rows.join('');
+    }
+
+
     function selectGrade(grade) {
+      document.getElementById('review-title').textContent=reviewTitle(grade);
+      document.getElementById('review-detail').textContent='混合 '+gradeLevels[grade].length+' 關，點題數開始';
       const levels = gradeLevels[grade];
       for (const n of [1,2]) {
         document.getElementById('grade-'+n).setAttribute('aria-pressed',String(n===grade));
@@ -3531,7 +3643,8 @@
     }
     function confirmExit() { resetSetup(); }
 
-    function startGame() {
+    function startGame(reviewQuestions=null) {
+      if(!reviewQuestions)state.reviewGrade=null;
       if ((state.difficulty===4 && estimateMode || gradeLevels[1].slice(3).includes(state.difficulty)) && !window.buildGradeOne) {
         showFeedback(false,'題庫尚未載入，請重新整理後再試。');
         return;
@@ -3549,7 +3662,7 @@
       state.guidedCount = 0;
       state.reportSummary = null;
       state.errorLog = {};
-      state.questions = buildQuestions(state.difficulty, state.qCount);
+      state.questions = reviewQuestions || buildQuestions(state.difficulty, state.qCount);
       state.startTime = Date.now();
       state.endTime = null;
       state.isPlaying = true;
@@ -3680,6 +3793,11 @@
       q.stage1SelectedCards = [];
       if (q.errorLogged === undefined) q.errorLogged = false;
 
+      if(state.reviewGrade){
+        const unit=gradeLevels[state.reviewGrade].indexOf(q.reviewLevel)+1;
+        document.getElementById('difficulty-label').textContent=reviewTitle(state.reviewGrade)+' · '+state.reviewGrade+'-'+unit;
+      }
+      if(!q.choices)document.getElementById('keyboard-panel').classList.remove('hidden');
       const topicText = q.levelId === 'factorization'
         ? `因式分解・${factorizationBandLabels[q.difficultyBand] || ''}・${q.tag}`
         : q.tag;
