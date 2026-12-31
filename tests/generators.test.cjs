@@ -246,8 +246,8 @@ test('grade switching never selects a hidden exercise and preserves count',()=>{
     app.context.selectGrade(grade);
     assert.equal(app.state.difficulty,grade===1?1:3);
     assert.equal(app.state.qCount,20);
-    for(const id of [1,2,4,3,'pythagorean','radicals','factorization','quadratic']){
-      assert.equal(app.el('btn-diff-'+id).hidden,[1,2,4].includes(id)!==(grade===1));
+    for(const id of [1,2,4,'factors','ratios','powers','line',3,'pythagorean','radicals','factorization','quadratic']){
+      assert.equal(app.el('btn-diff-'+id).hidden,[1,2,4,'factors','ratios','powers','line'].includes(id)!==(grade===1));
     }
   }
 });

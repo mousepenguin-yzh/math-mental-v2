@@ -214,7 +214,7 @@ test('eight challenge cards preserve stable IDs and order; review samples stay r
   const {readFileSync}=require('node:fs');const {resolve}=require('node:path');
   const {execFileSync}=require('node:child_process');
   const html=readFileSync(resolve(__dirname,'../index.html'),'utf8');
-  assert.deepEqual([...html.matchAll(/id="btn-diff-([^"]+)"/g)].map(m=>m[1]),['1','2','3','4','pythagorean','radicals','factorization','quadratic']);
+  assert.deepEqual([...html.matchAll(/id="btn-diff-([^"]+)"/g)].map(m=>m[1]),['1','2','3','4','factors','ratios','powers','line','pythagorean','radicals','factorization','quadratic']);
   const result=execFileSync(process.execPath,[resolve(__dirname,'../scripts/generate-radical-samples.cjs'),'--check'],{encoding:'utf8'});
   assert.match(result,/180/);
 });
